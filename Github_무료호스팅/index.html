@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Visit Hwaseong — Hwaseong City Travel Guide</title>
+<meta name="description" content="A travel guide for international visitors to Hwaseong, Gyeonggi-do, Korea: attractions, map, and recommended courses." />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <span class="logo" data-i18n="siteTitle">Visit Hwaseong</span>
+    <nav class="main-nav">
+      <a href="#attractions" data-i18n="navAttractions">Attractions</a>
+      <a href="#map-section" data-i18n="navMap">Map</a>
+      <a href="#courses" data-i18n="navCourses">Courses</a>
+    </nav>
+    <div class="lang-toggle">
+      <button class="lang-btn" data-lang="en">EN</button>
+      <button class="lang-btn" data-lang="ko">한국어</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <h1 data-i18n="heroTitle">Discover Hwaseong, Korea</h1>
+  <p data-i18n="heroSubtitle">Royal palaces, UNESCO tombs, and West Sea coastlines — all within an hour of Seoul.</p>
+</section>
+
+<main>
+  <section id="attractions" class="section">
+    <h2 data-i18n="attractionsTitle">Attractions</h2>
+    <div id="category-filters" class="category-filters"></div>
+    <div id="attractions-grid" class="attractions-grid"></div>
+  </section>
+
+  <section id="map-section" class="section">
+    <h2 data-i18n="mapTitle">Map</h2>
+    <div id="map" class="map-container"></div>
+  </section>
+
+  <section id="courses" class="section">
+    <h2 data-i18n="coursesTitle">Recommended Courses</h2>
+    <div id="courses-list" class="courses-list"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p data-i18n="footerText">Made for travelers exploring Hwaseong, Gyeonggi-do.</p>
+  <p class="photo-credit">Photos: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> contributors</p>
+</footer>
+
+<div id="detail-modal" class="modal">
+  <div class="modal-content">
+    <button id="modal-close" class="modal-close">&times;</button>
+    <div id="modal-img" class="modal-img"></div>
+    <h3 id="modal-title"></h3>
+    <p id="modal-description"></p>
+    <p><strong id="modal-address-label"></strong> <span id="modal-address"></span></p>
+    <p><strong id="modal-hours-label"></strong> <span id="modal-hours"></span></p>
+    <a id="modal-map-link" href="#" target="_blank" rel="noopener" class="map-link"></a>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/map.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

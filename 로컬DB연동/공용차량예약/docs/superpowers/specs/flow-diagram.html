@@ -1,0 +1,580 @@
+<title>공용차량예약 흐름도</title>
+<style>
+:root{
+  --bg:#f5f6f8;
+  --surface:#ffffff;
+  --surface-2:#eceef2;
+  --border:#d7dbe1;
+  --text:#1a2029;
+  --text-muted:#5c6572;
+  --accent:#2f6f74;
+  --accent-soft:#dcebec;
+  --danger:#b3432b;
+  --danger-soft:#f4e2dc;
+  --success:#3c7a4e;
+  --success-soft:#dcece0;
+  --col-frontend:#2f6fb0;
+  --col-frontend-soft:#dde8f5;
+  --col-backend:#2f8f5b;
+  --col-backend-soft:#dcece2;
+  --col-data:#a97417;
+  --col-data-soft:#f1e5cd;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11151b;
+    --surface:#181e26;
+    --surface-2:#1f2630;
+    --border:#2c3542;
+    --text:#e7eaef;
+    --text-muted:#98a1ae;
+    --accent:#5fb8bd;
+    --accent-soft:#1d3335;
+    --danger:#e0876a;
+    --danger-soft:#3a251f;
+    --success:#7cc290;
+    --success-soft:#1f3327;
+    --col-frontend:#7fb2e6;
+    --col-frontend-soft:#1f2c3d;
+    --col-backend:#7ad9a0;
+    --col-backend-soft:#1c3226;
+    --col-data:#e3ac5c;
+    --col-data-soft:#3a2e18;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11151b;
+  --surface:#181e26;
+  --surface-2:#1f2630;
+  --border:#2c3542;
+  --text:#e7eaef;
+  --text-muted:#98a1ae;
+  --accent:#5fb8bd;
+  --accent-soft:#1d3335;
+  --danger:#e0876a;
+  --danger-soft:#3a251f;
+  --success:#7cc290;
+  --success-soft:#1f3327;
+  --col-frontend:#7fb2e6;
+  --col-frontend-soft:#1f2c3d;
+  --col-backend:#7ad9a0;
+  --col-backend-soft:#1c3226;
+  --col-data:#e3ac5c;
+  --col-data-soft:#3a2e18;
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:"Noto Sans KR","Pretendard",system-ui,sans-serif;
+  line-height:1.6;
+}
+.page{
+  max-width:880px;
+  margin:0 auto;
+  padding:56px 24px 96px;
+}
+header.hero{
+  margin-bottom:48px;
+}
+.eyebrow{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:12px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin:0 0 10px;
+}
+h1{
+  font-size:clamp(26px,4vw,34px);
+  margin:0 0 12px;
+  text-wrap:balance;
+  letter-spacing:-0.01em;
+}
+.hero-desc{
+  color:var(--text-muted);
+  max-width:62ch;
+  margin:0;
+}
+.meta-row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:20px;
+}
+.chip{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:12px;
+  padding:5px 10px;
+  border-radius:6px;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  color:var(--text-muted);
+}
+
+section.block{
+  margin-top:56px;
+  padding-top:32px;
+  border-top:1px solid var(--border);
+}
+section.block h2{
+  font-size:20px;
+  margin:0 0 6px;
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+}
+.step-no{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:13px;
+  color:var(--accent);
+  font-weight:600;
+}
+.block-desc{
+  color:var(--text-muted);
+  margin:0 0 24px;
+  max-width:68ch;
+}
+
+figure{
+  margin:0;
+}
+.diagram-wrap{
+  overflow-x:auto;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:20px 8px;
+}
+svg{
+  display:block;
+  max-width:100%;
+  height:auto;
+}
+figcaption{
+  margin-top:10px;
+  font-size:13px;
+  color:var(--text-muted);
+}
+
+.steps{
+  list-style:none;
+  counter-reset:step;
+  margin:20px 0 0;
+  padding:0;
+  display:grid;
+  gap:8px;
+}
+.steps li{
+  counter-increment:step;
+  display:flex;
+  gap:12px;
+  font-size:14px;
+  align-items:baseline;
+}
+.steps li::before{
+  content:counter(step);
+  font-family:"IBM Plex Mono",monospace;
+  font-size:11px;
+  color:var(--accent);
+  background:var(--accent-soft);
+  border-radius:5px;
+  min-width:20px;
+  height:20px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.steps code{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:12px;
+  background:var(--surface-2);
+  padding:1px 5px;
+  border-radius:4px;
+}
+
+.legend{
+  display:flex;
+  gap:18px;
+  flex-wrap:wrap;
+  margin-top:16px;
+  font-size:12px;
+  color:var(--text-muted);
+}
+.legend span{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.dot{
+  width:10px;height:10px;border-radius:50%;
+  display:inline-block;
+}
+</style>
+
+<div class="page">
+  <header class="hero">
+    <p class="eyebrow">Flow Diagram &middot; PRD v1.0 기반</p>
+    <h1>공용차량예약 흐름도</h1>
+    <p class="hero-desc">브라우저(프론트엔드)와 Flask 서버(백엔드)가 요청을 주고받는 과정을 세 가지 시나리오로 나눠 도식화했다. 데이터는 SQLite 파일 하나에 담긴 <code style="font-family:'IBM Plex Mono',monospace;background:var(--surface-2);padding:1px 5px;border-radius:4px;">vehicles</code> 테이블과 <code style="font-family:'IBM Plex Mono',monospace;background:var(--surface-2);padding:1px 5px;border-radius:4px;">reservations</code> 테이블에 저장된다. <code style="font-family:'IBM Plex Mono',monospace;background:var(--surface-2);padding:1px 5px;border-radius:4px;">vehicles.csv</code>는 최초 설치 시 vehicles 테이블을 채우는 용도로 한 번만 쓰인다.</p>
+    <div class="meta-row">
+      <span class="chip">Frontend: HTML + Jinja2</span>
+      <span class="chip">Backend: Python + Flask</span>
+      <span class="chip">DB: SQLite</span>
+      <span class="chip">배포: 내부 PC 직접 실행</span>
+    </div>
+  </header>
+
+  <!-- ===================== SECTION 0: ARCHITECTURE ===================== -->
+  <section class="block">
+    <h2><span class="step-no">00</span> 전체 서비스 구조도</h2>
+    <p class="block-desc">외부 API 없이 3단 구조로 동작한다. 브라우저가 화면을 그리고, Flask 서버가 요청을 처리하며, SQLite 파일 하나가 데이터를 보관한다. <code style="font-family:'IBM Plex Mono',monospace;background:var(--surface-2);padding:1px 5px;border-radius:4px;">vehicles.csv</code>는 최초 설치 시 딱 한 번만 vehicles 테이블에 옮겨진다.</p>
+    <figure>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 1040 640" role="img" aria-label="브라우저가 예약·조회 요청을 Flask 서버로 보내면 서버가 SQLite 파일의 vehicles·reservations 테이블을 조회·저장하고 그 결과를 HTML로 응답하는 전체 구조도">
+          <defs>
+            <marker id="af" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--col-frontend)"/>
+            </marker>
+            <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--col-backend)"/>
+            </marker>
+            <marker id="ad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--col-data)"/>
+            </marker>
+          </defs>
+
+          <!-- ============ FRONTEND COLUMN ============ -->
+          <rect x="10" y="20" width="300" height="600" rx="14" fill="var(--surface)" stroke="var(--col-frontend)" stroke-width="2"/>
+
+          <!-- laptop icon -->
+          <rect x="35" y="34" width="26" height="17" rx="2" fill="none" stroke="var(--col-frontend)" stroke-width="1.6"/>
+          <path d="M30,53 L66,53 L61,58 L35,58 Z" fill="var(--col-frontend)"/>
+          <text x="75" y="47" font-size="16" font-weight="700" fill="var(--col-frontend)">화면</text>
+          <text x="75" y="63" font-size="11" fill="currentColor" opacity="0.65">(브라우저 · Frontend)</text>
+
+          <!-- mockup panel -->
+          <rect x="30" y="90" width="260" height="300" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+          <rect x="45" y="103" width="14" height="10" rx="2" fill="var(--col-frontend)"/>
+          <circle cx="52" cy="112" r="4" fill="none" stroke="var(--surface-2)" stroke-width="0"/>
+          <text x="65" y="112" font-size="11" font-weight="700" fill="currentColor">공용차량 예약</text>
+
+          <rect x="45" y="122" width="230" height="22" rx="4" fill="var(--surface)" stroke="var(--border)"/>
+          <text x="55" y="137" font-size="10" fill="currentColor" opacity="0.75">날짜: 2026-08-25</text>
+
+          <!-- schedule grid mock -->
+          <text x="45" y="168" font-size="9.5" fill="currentColor" opacity="0.7">아반떼</text>
+          <g>
+            <rect x="95" y="158" width="26" height="16" rx="3" fill="var(--success-soft)" stroke="var(--success)"/>
+            <rect x="124" y="158" width="26" height="16" rx="3" fill="var(--success-soft)" stroke="var(--success)"/>
+            <rect x="153" y="158" width="26" height="16" rx="3" fill="var(--col-frontend-soft)" stroke="var(--col-frontend)"/>
+            <rect x="182" y="158" width="26" height="16" rx="3" fill="var(--success-soft)" stroke="var(--success)"/>
+            <rect x="211" y="158" width="26" height="16" rx="3" fill="var(--success-soft)" stroke="var(--success)"/>
+            <rect x="240" y="158" width="26" height="16" rx="3" fill="var(--col-frontend-soft)" stroke="var(--col-frontend)"/>
+          </g>
+          <text x="45" y="190" font-size="9.5" fill="currentColor" opacity="0.7">쏘나타</text>
+          <g>
+            <rect x="95" y="180" width="26" height="16" rx="3" fill="var(--col-frontend-soft)" stroke="var(--col-frontend)"/>
+            <rect x="124" y="180" width="26" height="16" rx="3" fill="var(--col-frontend-soft)" stroke="var(--col-frontend)"/>
+            <rect x="153" y="180" width="26" height="16" rx="3" fill="var(--success-soft)" stroke="var(--success)"/>
+            <rect x="182" y="180" width="26" height="16" rx="3" fill="var(--success-soft)" stroke="var(--success)"/>
+            <rect x="211" y="180" width="26" height="16" rx="3" fill="var(--success-soft)" stroke="var(--success)"/>
+            <rect x="240" y="180" width="26" height="16" rx="3" fill="var(--success-soft)" stroke="var(--success)"/>
+          </g>
+          <text x="45" y="212" font-size="9.5" fill="currentColor" opacity="0.7">카니발</text>
+          <g>
+            <rect x="95" y="202" width="26" height="16" rx="3" fill="var(--col-frontend-soft)" stroke="var(--col-frontend)"/>
+            <rect x="124" y="202" width="26" height="16" rx="3" fill="var(--success-soft)" stroke="var(--success)"/>
+            <rect x="153" y="202" width="26" height="16" rx="3" fill="var(--success-soft)" stroke="var(--success)"/>
+            <rect x="182" y="202" width="26" height="16" rx="3" fill="var(--success-soft)" stroke="var(--success)"/>
+            <rect x="211" y="202" width="26" height="16" rx="3" fill="var(--col-frontend-soft)" stroke="var(--col-frontend)"/>
+            <rect x="240" y="202" width="26" height="16" rx="3" fill="var(--success-soft)" stroke="var(--success)"/>
+          </g>
+
+          <circle cx="52" cy="232" r="4" fill="var(--success)"/>
+          <text x="60" y="236" font-size="9" fill="currentColor" opacity="0.75">사용가능</text>
+          <circle cx="120" cy="232" r="4" fill="var(--col-frontend)"/>
+          <text x="128" y="236" font-size="9" fill="currentColor" opacity="0.75">예약됨</text>
+
+          <rect x="45" y="250" width="92" height="26" rx="6" fill="var(--col-frontend)"/>
+          <text x="91" y="267" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--surface)">예약하기</text>
+
+          <text x="45" y="300" font-size="9.5" fill="currentColor" opacity="0.6">신청 항목: 이름 · 부서 · 시작~종료</text>
+          <text x="45" y="316" font-size="9.5" fill="currentColor" opacity="0.6">시각 · 사용 목적</text>
+
+          <!-- tech chips -->
+          <g font-size="10" font-weight="600" text-anchor="middle">
+            <rect x="45" y="405" width="72" height="24" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+            <text x="81" y="421" fill="currentColor">화면 구조</text>
+            <rect x="127" y="405" width="72" height="24" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+            <text x="163" y="421" fill="currentColor">화면 꾸미기</text>
+            <rect x="209" y="405" width="72" height="24" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+            <text x="245" y="421" fill="currentColor">내용 채우기</text>
+          </g>
+
+          <text x="160" y="590" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.7">사용자가 보는 화면</text>
+          <text x="160" y="605" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.7">버튼을 누르면 서버로 요청을 보낸다</text>
+
+          <!-- ============ ARROWS 1 (Frontend <-> Backend) ============ -->
+          <line x1="312" y1="100" x2="386" y2="100" stroke="var(--col-frontend)" stroke-width="2" marker-end="url(#af)"/>
+          <text x="349" y="88" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--col-frontend)">예약 · 조회 요청</text>
+          <text x="349" y="112" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.65">(날짜 · 부서 · 시작~종료 등)</text>
+
+          <line x1="386" y1="150" x2="312" y2="150" stroke="var(--col-backend)" stroke-width="2" marker-end="url(#ab)"/>
+          <text x="349" y="168" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--col-backend)">처리 결과 화면</text>
+
+          <!-- ============ BACKEND COLUMN ============ -->
+          <rect x="390" y="20" width="300" height="600" rx="14" fill="var(--surface)" stroke="var(--col-backend)" stroke-width="2"/>
+
+          <polygon points="418,32 434,32 442,45 434,58 418,58 410,45" fill="none" stroke="var(--col-backend)" stroke-width="1.6"/>
+          <circle cx="426" cy="45" r="5" fill="var(--col-backend)"/>
+          <text x="455" y="47" font-size="16" font-weight="700" fill="var(--col-backend)">서버</text>
+          <text x="455" y="63" font-size="11" fill="currentColor" opacity="0.65">(요청 처리 프로그램 · Flask)</text>
+
+          <!-- function card 1 -->
+          <rect x="405" y="90" width="270" height="46" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+          <circle cx="428" cy="113" r="13" fill="var(--col-backend-soft)" stroke="var(--col-backend)"/>
+          <polygon points="423,107 434,113 423,119" fill="var(--col-backend)"/>
+          <text x="450" y="109" font-size="11.5" font-weight="700" fill="currentColor">요청 종류 구분하기</text>
+          <text x="450" y="124" font-size="9.5" fill="currentColor" opacity="0.65">화면 보기 요청인지, 예약/취소 요청인지 확인</text>
+
+          <!-- function card 2 -->
+          <rect x="405" y="144" width="270" height="46" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+          <circle cx="428" cy="167" r="13" fill="var(--col-backend-soft)" stroke="var(--col-backend)"/>
+          <circle cx="425" cy="164" r="4.5" fill="none" stroke="var(--col-backend)" stroke-width="1.6"/>
+          <line x1="428" y1="167" x2="432" y2="171" stroke="var(--col-backend)" stroke-width="1.6"/>
+          <text x="450" y="163" font-size="11.5" font-weight="700" fill="currentColor">중복 예약 검사</text>
+          <text x="450" y="178" font-size="9.5" fill="currentColor" opacity="0.65">같은 차량 · 겹치는 시간대 확인</text>
+
+          <!-- function card 3 -->
+          <rect x="405" y="198" width="270" height="46" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+          <circle cx="428" cy="221" r="13" fill="var(--col-backend-soft)" stroke="var(--col-backend)"/>
+          <rect x="422" y="215" width="12" height="14" rx="1.5" fill="none" stroke="var(--col-backend)" stroke-width="1.4"/>
+          <line x1="424" y1="219" x2="432" y2="219" stroke="var(--col-backend)" stroke-width="1.2"/>
+          <line x1="424" y1="223" x2="432" y2="223" stroke="var(--col-backend)" stroke-width="1.2"/>
+          <text x="450" y="217" font-size="11.5" font-weight="700" fill="currentColor">화면 내용 만들기</text>
+          <text x="450" y="232" font-size="9.5" fill="currentColor" opacity="0.65">정해진 양식(Jinja2)에 맞춰 내용 채우기</text>
+
+          <!-- description box -->
+          <rect x="405" y="258" width="270" height="76" rx="8" fill="var(--col-backend-soft)"/>
+          <text x="540" y="284" text-anchor="middle" font-size="11" fill="var(--col-backend)">서버가 요청을 받아 저장된</text>
+          <text x="540" y="302" text-anchor="middle" font-size="11" fill="var(--col-backend)">데이터를 확인하고, 그 결과를</text>
+          <text x="540" y="320" text-anchor="middle" font-size="11" fill="var(--col-backend)">화면 내용으로 만들어 돌려준다.</text>
+
+          <g font-size="10" font-weight="600" text-anchor="middle">
+            <rect x="450" y="405" width="70" height="24" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+            <text x="485" y="421" fill="currentColor">Python</text>
+            <rect x="530" y="405" width="70" height="24" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+            <text x="565" y="421" fill="currentColor">Flask</text>
+          </g>
+
+          <text x="540" y="590" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.7">요청을 처리하는 서버</text>
+          <text x="540" y="605" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.7">저장소와 통신 후 결과만 응답한다</text>
+
+          <!-- ============ ARROWS 2 (Backend <-> Data) ============ -->
+          <line x1="692" y1="100" x2="766" y2="100" stroke="var(--col-backend)" stroke-width="2" marker-end="url(#ab)"/>
+          <text x="729" y="88" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--col-backend)">데이터 조회 · 저장 요청</text>
+
+          <line x1="766" y1="150" x2="692" y2="150" stroke="var(--col-data)" stroke-width="2" marker-end="url(#ad)"/>
+          <text x="729" y="168" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--col-data)">조회 결과</text>
+
+          <!-- ============ DATA COLUMN ============ -->
+          <rect x="770" y="20" width="260" height="600" rx="14" fill="var(--surface)" stroke="var(--col-data)" stroke-width="2"/>
+
+          <ellipse cx="795" cy="38" rx="12" ry="4.5" fill="none" stroke="var(--col-data)" stroke-width="1.6"/>
+          <path d="M783,38 L783,52 A12,4.5 0 0 0 807,52 L807,38" fill="none" stroke="var(--col-data)" stroke-width="1.6"/>
+          <text x="820" y="47" font-size="16" font-weight="700" fill="var(--col-data)">데이터 저장소</text>
+          <text x="820" y="63" font-size="11" fill="currentColor" opacity="0.65">(파일 하나 · SQLite)</text>
+
+          <!-- vehicles table card -->
+          <rect x="785" y="90" width="230" height="98" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+          <ellipse cx="803" cy="105" rx="9" ry="3.5" fill="none" stroke="var(--col-data)" stroke-width="1.4"/>
+          <path d="M794,105 L794,117 A9,3.5 0 0 0 812,117 L812,105" fill="none" stroke="var(--col-data)" stroke-width="1.4"/>
+          <text x="825" y="113" font-size="12" font-weight="700" fill="currentColor">vehicles 테이블</text>
+          <text x="825" y="129" font-size="9.5" fill="currentColor" opacity="0.7">차량 번호 · 이름 · 상태</text>
+          <text x="825" y="143" font-size="9" fill="currentColor" opacity="0.55">vehicles.csv로 최초 1회만 채움</text>
+          <rect x="797" y="152" width="108" height="18" rx="5" fill="var(--col-data-soft)"/>
+          <text x="851" y="164" text-anchor="middle" font-size="9" fill="var(--col-data)">앱에서는 읽기 전용</text>
+
+          <!-- reservations table card -->
+          <rect x="785" y="198" width="230" height="86" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+          <ellipse cx="803" cy="213" rx="9" ry="3.5" fill="none" stroke="var(--col-data)" stroke-width="1.4"/>
+          <path d="M794,213 L794,225 A9,3.5 0 0 0 812,225 L812,213" fill="none" stroke="var(--col-data)" stroke-width="1.4"/>
+          <text x="825" y="221" font-size="12" font-weight="700" fill="currentColor">reservations 테이블</text>
+          <text x="825" y="237" font-size="9.5" fill="currentColor" opacity="0.7">예약 기록 (새로 만듦)</text>
+          <rect x="797" y="248" width="86" height="18" rx="5" fill="var(--col-data-soft)"/>
+          <text x="840" y="260" text-anchor="middle" font-size="9" fill="var(--col-data)">읽기 + 쓰기</text>
+
+          <!-- description box -->
+          <rect x="785" y="298" width="230" height="62" rx="8" fill="var(--col-data-soft)"/>
+          <text x="900" y="323" text-anchor="middle" font-size="10.5" fill="var(--col-data)">외부 API 연동 없이,</text>
+          <text x="900" y="341" text-anchor="middle" font-size="10.5" fill="var(--col-data)">SQLite 파일 하나로</text>
+          <text x="900" y="352" text-anchor="middle" font-size="9" fill="var(--col-data)" opacity="0.85">모든 데이터를 관리한다.</text>
+
+          <g font-size="10" font-weight="600" text-anchor="middle">
+            <rect x="835" y="405" width="60" height="24" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+            <text x="865" y="421" fill="currentColor">SQLite</text>
+            <rect x="905" y="405" width="76" height="24" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+            <text x="943" y="421" fill="currentColor">CSV(1회)</text>
+          </g>
+
+          <text x="900" y="590" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.7">예약 · 차량 데이터가</text>
+          <text x="900" y="605" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.7">실제로 저장되는 곳</text>
+        </svg>
+      </div>
+      <figcaption>브라우저 → Flask 서버 → SQLite 파일(vehicles · reservations 테이블) 3단 구조. 외부 API 없이 서버 한 대로 완결된다.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ===================== SECTION 1: 조회 ===================== -->
+  <section class="block">
+    <h2><span class="step-no">01</span> 차량 현황 조회</h2>
+    <p class="block-desc">날짜를 선택했을 때 화면에 시간표가 그려지기까지의 과정.</p>
+
+    <figure>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 760 300" role="img" aria-label="브라우저가 날짜를 GET 요청으로 보내면 Flask 서버가 SQLite의 vehicles·reservations 테이블을 조회한 뒤 HTML로 렌더링해 돌려주는 순서도">
+          <defs>
+            <marker id="arrowhead2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+            </marker>
+          </defs>
+
+          <!-- lane headers -->
+          <g font-size="12" font-weight="700" text-anchor="middle" fill="currentColor">
+            <rect x="60" y="10" width="140" height="30" rx="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <text x="130" y="30">브라우저</text>
+
+            <rect x="330" y="10" width="140" height="30" rx="7" fill="none" stroke="var(--accent)" stroke-width="2"/>
+            <text x="400" y="30" fill="var(--accent)">Flask 서버</text>
+
+            <rect x="600" y="10" width="140" height="30" rx="7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="670" y="30">SQLite</text>
+          </g>
+
+          <!-- lifelines -->
+          <line x1="130" y1="40" x2="130" y2="280" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity="0.5"/>
+          <line x1="400" y1="40" x2="400" y2="280" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity="0.5"/>
+          <line x1="670" y1="40" x2="670" y2="280" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity="0.5"/>
+
+          <!-- step 1 -->
+          <line x1="130" y1="70" x2="398" y2="70" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrowhead2)"/>
+          <text x="264" y="63" text-anchor="middle" font-size="11" fill="currentColor">GET /?date=선택일</text>
+
+          <!-- step 2 -->
+          <line x1="400" y1="105" x2="668" y2="105" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrowhead2)"/>
+          <text x="534" y="98" text-anchor="middle" font-size="11" fill="currentColor">SELECT vehicles(전체)</text>
+
+          <!-- step 3 -->
+          <line x1="400" y1="140" x2="668" y2="140" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrowhead2)"/>
+          <text x="534" y="133" text-anchor="middle" font-size="11" fill="currentColor">SELECT reservations(해당 날짜)</text>
+
+          <!-- step 4 -->
+          <line x1="668" y1="175" x2="402" y2="175" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrowhead2)"/>
+          <text x="534" y="168" text-anchor="middle" font-size="11" fill="currentColor">차량·예약 데이터 반환</text>
+
+          <!-- step 5 -->
+          <rect x="345" y="195" width="110" height="26" rx="6" fill="var(--accent-soft)"/>
+          <text x="400" y="212" text-anchor="middle" font-size="10.5" fill="var(--accent)">Jinja2 렌더링</text>
+
+          <!-- step 6 -->
+          <line x1="400" y1="245" x2="132" y2="245" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrowhead2)"/>
+          <text x="264" y="238" text-anchor="middle" font-size="11" fill="currentColor">HTML(시간표) 응답</text>
+
+          <text x="130" y="270" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.7">화면에 표 표시</text>
+        </svg>
+      </div>
+      <figcaption>날짜 선택 한 번이 SQLite의 vehicles·reservations 두 테이블 조회를 거쳐 하나의 시간표 화면으로 합쳐진다.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ===================== SECTION 2: 예약 신청 ===================== -->
+  <section class="block">
+    <h2><span class="step-no">02</span> 예약 신청 (중복 차단 포함)</h2>
+    <p class="block-desc">폼을 제출한 뒤 서버가 겹치는 예약이 있는지 먼저 확인하고, 그 결과에 따라 저장 여부가 갈린다.</p>
+
+    <figure>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 760 380" role="img" aria-label="예약 신청 시 서버가 중복 여부를 확인해 겹치면 에러를 반환하고 겹치지 않으면 저장 후 성공 응답을 반환하는 분기 흐름">
+          <defs>
+            <marker id="arrowhead3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+            </marker>
+          </defs>
+
+          <g font-size="12" font-weight="700" text-anchor="middle" fill="currentColor">
+            <rect x="60" y="10" width="140" height="30" rx="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <text x="130" y="30">브라우저</text>
+
+            <rect x="330" y="10" width="140" height="30" rx="7" fill="none" stroke="var(--accent)" stroke-width="2"/>
+            <text x="400" y="30" fill="var(--accent)">Flask 서버</text>
+
+            <rect x="600" y="10" width="140" height="30" rx="7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="670" y="30">SQLite</text>
+          </g>
+
+          <line x1="130" y1="40" x2="130" y2="360" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity="0.5"/>
+          <line x1="400" y1="40" x2="400" y2="360" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity="0.5"/>
+          <line x1="670" y1="40" x2="670" y2="360" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity="0.5"/>
+
+          <!-- step1 -->
+          <line x1="130" y1="65" x2="398" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrowhead3)"/>
+          <text x="264" y="58" text-anchor="middle" font-size="11" fill="currentColor">POST /reservations</text>
+          <text x="264" y="78" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.6">이름·부서·날짜·시작~종료·목적</text>
+
+          <!-- step2 -->
+          <line x1="400" y1="105" x2="668" y2="105" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrowhead3)"/>
+          <text x="534" y="98" text-anchor="middle" font-size="11" fill="currentColor">같은 차량 · 겹치는 시간 조회</text>
+
+          <line x1="668" y1="130" x2="402" y2="130" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrowhead3)"/>
+          <text x="534" y="123" text-anchor="middle" font-size="11" fill="currentColor">조회 결과</text>
+
+          <!-- decision -->
+          <polygon points="400,148 445,172 400,196 355,172" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <text x="400" y="176" text-anchor="middle" font-size="10.5" fill="currentColor">겹침?</text>
+
+          <!-- branch: 있음 -> error -->
+          <line x1="400" y1="196" x2="400" y2="230" stroke="var(--danger)" stroke-width="1.5" marker-end="url(#arrowhead3)"/>
+          <text x="415" y="216" text-anchor="start" font-size="10.5" fill="var(--danger)">있음</text>
+          <rect x="330" y="230" width="140" height="30" rx="7" fill="var(--danger-soft)"/>
+          <text x="400" y="250" text-anchor="middle" font-size="10.5" fill="var(--danger)">저장 취소</text>
+
+          <line x1="330" y1="245" x2="132" y2="245" stroke="var(--danger)" stroke-width="1.5" marker-end="url(#arrowhead3)"/>
+          <text x="230" y="238" text-anchor="middle" font-size="10.5" fill="var(--danger)">400 에러: 이미 예약된 시간대</text>
+
+          <!-- branch: 없음 -> insert -->
+          <line x1="445" y1="172" x2="668" y2="172" stroke="var(--success)" stroke-width="1.5" marker-end="url(#arrowhead3)"/>
+          <text x="556" y="165" text-anchor="middle" font-size="10.5" fill="var(--success)">없음 → INSERT + 커밋</text>
+
+          <line x1="668" y1="300" x2="402" y2="300" stroke="var(--success)" stroke-width="1.5" marker-end="url(#arrowhead3)"/>
+          <text x="534" y="293" text-anchor="middle" font-size="11" fill="var(--success)">저장 완료</text>
+
+          <line x1="400" y1="330" x2="132" y2="330" stroke="var(--success)" stroke-width="1.5" marker-end="url(#arrowhead3)"/>
+          <text x="264" y="323" text-anchor="middle" font-size="11" fill="var(--success)">확정 · 갱신된 시간표 응답</text>
+        </svg>
+      </div>
+      <figcaption>중복이 있으면 저장 없이 에러만 돌려주고, 없으면 즉시 확정(선착순) 저장 후 갱신된 화면을 돌려준다.</figcaption>
+    </figure>
+
+    <div class="legend">
+      <span><span class="dot" style="background:var(--accent)"></span>정상 처리</span>
+      <span><span class="dot" style="background:var(--success)"></span>중복 없음 → 저장</span>
+      <span><span class="dot" style="background:var(--danger)"></span>중복 있음 → 차단</span>
+    </div>
+  </section>
+
+  <!-- ===================== SECTION 3: 취소/수정 ===================== -->
+  <section class="block">
+    <h2><span class="step-no">03</span> 예약 취소 · 수정</h2>
+    <p class="block-desc">본인 확인 절차가 없어 조회 흐름과 비슷하게 단순하다.</p>
+    <ol class="steps">
+      <li>브라우저: 시간표에서 취소하려는 예약 항목 선택 → <code>POST /reservations/&lt;id&gt;/cancel</code></li>
+      <li>Flask 서버: 별도 확인 없이 SQLite에서 해당 행 <code>DELETE</code> (수정은 <code>UPDATE</code>)</li>
+      <li>Flask 서버: 처리 완료 후 최신 시간표 HTML을 다시 렌더링해 응답</li>
+      <li>브라우저: 갱신된 화면 표시 (해당 시간대가 다시 비어있음으로 표시됨)</li>
+    </ol>
+  </section>
+</div>
